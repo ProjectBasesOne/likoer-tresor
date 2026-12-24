@@ -35,6 +35,7 @@ const fragen = [
     frage: 'Welcher Code gehört zum Mirabellenlikör?',
     antworten: ['WBI-001', 'WMI-002', 'WQU-001', 'WHI-001', 'WMI-001'],
     richtig: [4],
+    geschichte: 'Der Weihnachtsmann ruft von oben: „Hat jemand meinen Schlüssel?“ Aus der Tasche des Kellermeisters klimpert es verdächtig.',
     kommentar: 'WMI-001. Der Kellermeister nickt beeindruckt und sagt trotzdem nichts.'
   },
   {
@@ -50,7 +51,7 @@ const fragen = [
     antworten: ['Orangenschalen', 'Ingwer', 'Vanillearoma', 'Mirabellen', 'Honig'],
     richtig: [1, 4],
     kommentar: 'Ingwer und Honig stehen nicht in der Zutatenliste.',
-    falsch: 'Nicht dabei: Ingwer und Honig. Müsst ihr wissen, was ihr trinkt 😉. Die Zutaten stehen im Tresor.'
+    falsch: 'Nicht dabei: Ingwer und Honig. Müsst ihr wissen, was ihr trinkt 😉 Die Zutaten stehen im Tresor.'
   },
   {
     kapitel: 'Das Rezeptbuch',
@@ -58,7 +59,7 @@ const fragen = [
     antworten: ['Vanilleextrakt', 'Zimt', 'Orangenschale', 'Zitronenschale', 'Gepresste Quitten'],
     richtig: [1, 2],
     kommentar: 'Zimt und Orangenschale stehen nicht in der Zutatenliste.',
-    falsch: 'Nicht dabei: Zimt und Orangenschale. Müsst ihr wissen, was ihr trinkt 😉. Die Zutaten stehen im Tresor.'
+    falsch: 'Nicht dabei: Zimt und Orangenschale. Müsst ihr wissen, was ihr trinkt 😉 Die Zutaten stehen im Tresor.'
   },
   {
     kapitel: 'Fast am Ziel',
@@ -72,6 +73,7 @@ const fragen = [
     frage: 'Welche Charge wurde am 18.08.2026 angesetzt?',
     antworten: ['WMI-001', 'WHI-001', 'WBI-001', 'WHI-002', 'WQU-001'],
     richtig: [3],
+    geschichte: 'Der Schlüssel steckt tatsächlich beim Kellermeister. Der besteht trotzdem auf einer letzten Antwort, bevor er das Geschenk herausrückt.',
     kommentar: 'WHI-002. Der Kellermeister hatte den Termin natürlich vergessen.'
   }
 ];
@@ -150,6 +152,9 @@ function renderFrage() {
   $('progress').max = bank.length;
   $('progress').value = nummer + 1;
   $('chapter').textContent = q.kapitel;
+  $('storyBeat').textContent = q.geschichte || '';
+  if (q.geschichte) zeige($('storyBeat'));
+  else verstecke($('storyBeat'));
   $('question').textContent = q.frage;
   $('hint').textContent = q.richtig.length === 2
     ? 'Wähle genau zwei Antworten und tippe dann auf „Prüfen“.'
