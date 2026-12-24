@@ -1,6 +1,6 @@
 'use strict';
 
-// Die Fragen beziehen sich ausschließlich auf das öffentliche Sortiment.
+// Die Zutatenfragen beziehen sich ausschließlich auf das öffentliche Sortiment.
 const fragen = [
   {
     kapitel: 'Vor der Kellertür',
@@ -47,16 +47,18 @@ const fragen = [
   {
     kapitel: 'Das Rezeptbuch',
     frage: 'Welche ZWEI Zutaten stehen NICHT beim Mirabellenlikör?',
-    antworten: ['Orangenschalen', 'Ingwer', 'Vanillearoma', 'Mirabellen', 'Schrauben'],
+    antworten: ['Orangenschalen', 'Ingwer', 'Vanillearoma', 'Mirabellen', 'Honig'],
     richtig: [1, 4],
-    kommentar: 'Ingwer wäre denkbar. Schrauben wären eher ein Fall für die Werkstatt.'
+    kommentar: 'Ingwer und Honig stehen nicht in der Zutatenliste.',
+    falsch: 'Nicht dabei: Ingwer und Honig. Müsst ihr wissen, was ihr trinkt 😉. Die Zutaten stehen im Tresor.'
   },
   {
     kapitel: 'Das Rezeptbuch',
     frage: 'Welche ZWEI Zutaten stehen NICHT beim Quittenlikör?',
-    antworten: ['Vanilleextrakt', 'Zimt', 'Gurkenwasser', 'Zitronenschale', 'Gepresste Quitten'],
+    antworten: ['Vanilleextrakt', 'Zimt', 'Orangenschale', 'Zitronenschale', 'Gepresste Quitten'],
     richtig: [1, 2],
-    kommentar: 'Zimt klingt plausibel. Gurkenwasser hat der Kellermeister zum Glück abgelehnt.'
+    kommentar: 'Zimt und Orangenschale stehen nicht in der Zutatenliste.',
+    falsch: 'Nicht dabei: Zimt und Orangenschale. Müsst ihr wissen, was ihr trinkt 😉. Die Zutaten stehen im Tresor.'
   },
   {
     kapitel: 'Fast am Ziel',
@@ -74,9 +76,36 @@ const fragen = [
   }
 ];
 
+const bonusFragen = [
+  {
+    kapitel: 'Bonusprüfung 1',
+    frage: 'In welchem Land wurde „Stille Nacht“ 1818 zum ersten Mal gesungen?',
+    antworten: ['Deutschland', 'Schweiz', 'Österreich', 'Italien', 'Frankreich'],
+    richtig: [2],
+    kommentar: 'In Österreich. Der Kellermeister behauptet, er sei damals im Chor gewesen.'
+  },
+  {
+    kapitel: 'Bonusprüfung 2',
+    frage: 'Wie viele Ecken hat ein Würfel?',
+    antworten: ['6', '8', '10', '12', '16'],
+    richtig: [1],
+    kommentar: 'Acht Ecken. Der Kellermeister hat sicherheitshalber zweimal gezählt.'
+  },
+  {
+    kapitel: 'Bonusprüfung 3',
+    frage: 'Wir stehen in zwei Reihen hinter einem Tor. Wir zerkleinern, was hereinkommt, doch tragen weder Messer noch Schwert. Wer sind wir?',
+    antworten: ['Ein Reißverschluss', 'Schachfiguren', 'Schlüssel', 'Zähne', 'Gabelzinken'],
+    richtig: [3],
+    kommentar: 'Zähne. Der Reißverschluss sah nur kurz verdächtig aus.'
+  }
+];
+
 const $ = id => document.getElementById(id);
 let nummer = 0;
 let punkte = 0;
+let bonusPunkte = 0;
+let phase = 'hauptquiz';
+let coinKopf = null;
 let auswahl = new Set();
 let beantwortet = false;
 
@@ -86,9 +115,24 @@ function verstecke(element) { element.hidden = true; }
 function start() {
   nummer = 0;
   punkte = 0;
+  bonusPunkte = 0;
+  phase = 'hauptquiz';
+  coinKopf = null;
   auswahl = new Set();
   beantwortet = false;
   verstecke($('intro'));
+  verstecke($('result'));
+  verstecke($('bonusResult'));
+  zeige($('quiz'));
+  renderFrage();
+  window.scrollTo({ top: 0, behavior: 'auto' });
+}
+
+function startBonus() {
+  if ($('result').hidden || (punkte === 5 && coinKopf === null)) return;
+  phase = 'bonus';
+  nummer = 0;
+  bonusPunkte = 0;
   verstecke($('result'));
   zeige($('quiz'));
   renderFrage();
@@ -96,11 +140,14 @@ function start() {
 }
 
 function renderFrage() {
-  const q = fragen[nummer];
+  const bank = phase === 'bonus' ? bonusFragen : fragen;
+  const q = bank[nummer];
   auswahl = new Set();
   beantwortet = false;
-  $('step').textContent = `Frage ${nummer + 1} von ${fragen.length}`;
-  $('points').textContent = `${punkte} ${punkte === 1 ? 'Punkt' : 'Punkte'}`;
+  $('step').textContent = `${phase === 'bonus' ? 'Bonusfrage' : 'Frage'} ${nummer + 1} von ${bank.length}`;
+  const stand = phase === 'bonus' ? bonusPunkte : punkte;
+  $('points').textContent = `${stand} ${stand === 1 ? 'Punkt' : 'Punkte'}`;
+  $('progress').max = bank.length;
   $('progress').value = nummer + 1;
   $('chapter').textContent = q.kapitel;
   $('question').textContent = q.frage;
@@ -144,13 +191,18 @@ function renderFrage() {
 
 function pruefen() {
   if (beantwortet) return;
-  const q = fragen[nummer];
+  const bank = phase === 'bonus' ? bonusFragen : fragen;
+  const q = bank[nummer];
   if (auswahl.size !== q.richtig.length) return;
   beantwortet = true;
   const korrekt = q.richtig.every(index => auswahl.has(index));
-  if (korrekt) punkte++;
-  $('points').textContent = `${punkte} ${punkte === 1 ? 'Punkt' : 'Punkte'}`;
-  $('feedback').textContent = `${korrekt ? 'Richtig!' : 'Leider nicht.'} ${q.kommentar}`;
+  if (korrekt) {
+    if (phase === 'bonus') bonusPunkte++;
+    else punkte++;
+  }
+  const stand = phase === 'bonus' ? bonusPunkte : punkte;
+  $('points').textContent = `${stand} ${stand === 1 ? 'Punkt' : 'Punkte'}`;
+  $('feedback').textContent = `${korrekt ? 'Richtig!' : 'Leider nicht.'} ${korrekt ? q.kommentar : (q.falsch || q.kommentar)}`;
   $('choices').querySelectorAll('button').forEach((button, index) => {
     button.disabled = true;
     button.classList.toggle('correct', q.richtig.includes(index));
@@ -158,7 +210,7 @@ function pruefen() {
     button.setAttribute('aria-pressed', String(auswahl.has(index)));
   });
   verstecke($('confirm'));
-  $('next').textContent = nummer === fragen.length - 1 ? 'Ergebnis ansehen' : 'Weiter';
+  $('next').textContent = nummer === bank.length - 1 ? 'Ergebnis ansehen' : 'Weiter';
   zeige($('next'));
   $('next').focus();
 }
@@ -166,7 +218,11 @@ function pruefen() {
 function weiter() {
   if (!beantwortet) return;
   nummer++;
-  if (nummer === fragen.length) { ergebnis(); return; }
+  if (nummer === (phase === 'bonus' ? bonusFragen.length : fragen.length)) {
+    if (phase === 'bonus') bonusErgebnis();
+    else ergebnis();
+    return;
+  }
   renderFrage();
   window.scrollTo({ top: 0, behavior: 'auto' });
 }
@@ -177,10 +233,13 @@ function ergebnis() {
   $('score').textContent = `${punkte} von ${fragen.length} Punkten`;
   $('progress').value = fragen.length;
   verstecke($('coinArea'));
+  verstecke($('bonusStart'));
   if (punkte < 5) {
     $('verdict').textContent = 'Der Kellermeister sagt: „Likör als Geschenk noch nicht verdient.“ Als Trost gibt es einen streng imaginären Weihnachtskeks.';
+    zeige($('bonusStart'));
   } else if (punkte > 5) {
     $('verdict').textContent = 'Der Kellermeister gibt zu: Du hast dir den Likör als Geschenk verdient. Er tut so, als wäre das seine Idee gewesen.';
+    zeige($('bonusStart'));
   } else {
     $('verdict').textContent = 'Genau fünf Punkte. Der Kellermeister kann sich nicht entscheiden. Kopf: Geschenk verdient. Zahl: leider nicht. Wirf die Münze!';
     $('flip').disabled = false;
@@ -195,11 +254,27 @@ function muenzeWerfen() {
   const zufall = new Uint32Array(1);
   crypto.getRandomValues(zufall);
   const kopf = zufall[0] % 2 === 0;
+  coinKopf = kopf;
   $('verdict').textContent = kopf
     ? 'Kopf! Die Münze hat entschieden: Du hast dir den Likör als Geschenk verdient. Der Kellermeister verlangt eine Neuauszählung.'
     : 'Zahl! Heute gibt es leider keinen Likör als Geschenk. Der Kellermeister bietet dir einen imaginären Keks an.';
   $('flip').disabled = true;
   verstecke($('coinArea'));
+  zeige($('bonusStart'));
+}
+
+function bonusErgebnis() {
+  verstecke($('quiz'));
+  zeige($('bonusResult'));
+  $('bonusScore').textContent = `${bonusPunkte} von ${bonusFragen.length} Bonuspunkten`;
+  $('bonusVerdict').textContent = bonusPunkte === bonusFragen.length
+    ? 'Du hast dich getraut und alle Bonusfragen geknackt. Der Kellermeister ist widerwillig beeindruckt.'
+    : 'Du hast dich getraut. Der Kellermeister nickt anerkennend und behauptet, das sei nur ein Niesen gewesen.';
+  $('bonusGift').textContent = punkte > 5 || coinKopf === true
+    ? 'Genieß deinen Likör und lass ihn dir nicht vom Weihnachtsmann klauen. Der hat schon seinen Schlüssel verlegt.'
+    : 'Der Weihnachtsmann sucht übrigens immer noch seinen Schlüssel. Der Kellermeister bleibt bei seinem Geschenk-Urteil.';
+  $('bonusResultTitle').focus();
+  window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
 $('start').addEventListener('click', start);
@@ -207,3 +282,5 @@ $('confirm').addEventListener('click', pruefen);
 $('next').addEventListener('click', weiter);
 $('flip').addEventListener('click', muenzeWerfen);
 $('again').addEventListener('click', start);
+$('bonusStart').addEventListener('click', startBonus);
+$('againBonus').addEventListener('click', start);
