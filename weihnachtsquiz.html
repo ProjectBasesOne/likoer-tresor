@@ -37,6 +37,7 @@
     progress::-webkit-progress-value { background:var(--gold); }
     progress::-moz-progress-bar { background:var(--gold); }
     .storyline { margin:0 0 8px; color:var(--light); font-size:.82rem; font-weight:700; }
+    .story-beat { margin:0 0 16px; padding:9px 12px; border-left:2px solid var(--gold); background:rgba(197,160,89,.08); color:var(--muted); font-size:.88rem; }
     h2 { margin:0 0 10px; font-size:clamp(1.3rem,5vw,1.65rem); }
     .hint { margin:0 0 17px; color:var(--muted); font-size:.84rem; }
     .choices { display:grid; gap:9px; margin:0 0 17px; }
@@ -80,6 +81,7 @@
         <div class="quiz-head"><span id="step"></span><span id="points"></span></div>
         <progress id="progress" value="0" max="10" aria-label="Quiz-Fortschritt"></progress>
         <p id="chapter" class="storyline"></p>
+        <p id="storyBeat" class="story-beat" hidden></p>
         <h2 id="question"></h2>
         <p id="hint" class="hint"></p>
         <div id="choices" class="choices" role="group" aria-label="Antwortmöglichkeiten"></div>
