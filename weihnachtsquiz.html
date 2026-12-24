@@ -50,6 +50,7 @@
     .feedback:empty { min-height:0; margin:0; }
     .score { margin:0 0 8px; color:var(--light); font-family:Cinzel,Georgia,serif; font-size:1.4rem; }
     .result-text { margin:0 0 16px; }
+    .greeting { margin:22px 0 0; padding-top:18px; border-top:1px solid var(--line); color:var(--light); text-align:center; font-size:.92rem; }
     .coin { display:block; margin:14px auto; font-size:2.5rem; line-height:1; text-align:center; }
     .actions { display:grid; gap:10px; margin-top:20px; }
     .secondary { width:100%; min-height:48px; padding:10px; border:1px solid var(--line); border-radius:9px; background:transparent; color:var(--light); }
@@ -95,9 +96,22 @@
           <button id="flip" class="primary" type="button">Münze werfen</button>
         </div>
         <div class="actions">
+          <button id="bonusStart" class="primary" type="button" hidden>Traust du dich an drei Bonusfragen?</button>
           <button id="again" class="secondary" type="button">Noch einmal spielen</button>
           <a class="secondary" style="display:grid;place-items:center;text-decoration:none" href="./">Zurück zum Likör-Tresor</a>
         </div>
+        <p class="greeting">Frohe Weihnachten und eine schöne, besinnliche Zeit mit euren Familien wünscht euch Rafael.</p>
+      </section>
+      <section id="bonusResult" class="card" aria-labelledby="bonusResultTitle" hidden>
+        <h2 id="bonusResultTitle" tabindex="-1">Die Bonusprüfung ist vorbei</h2>
+        <p id="bonusScore" class="score"></p>
+        <p id="bonusVerdict" class="result-text"></p>
+        <p id="bonusGift" class="result-text"></p>
+        <div class="actions">
+          <button id="againBonus" class="secondary" type="button">Hauptquiz noch einmal spielen</button>
+          <a class="secondary" style="display:grid;place-items:center;text-decoration:none" href="./">Zurück zum Likör-Tresor</a>
+        </div>
+        <p class="greeting">Frohe Weihnachten und eine schöne, besinnliche Zeit mit euren Familien wünscht euch Rafael.</p>
       </section>
     </main>
     <p class="small">Frohe Weihnachten und viel Glück beim Kellermeister.</p>
